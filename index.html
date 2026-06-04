@@ -6,7 +6,16 @@
 <title>Executive AI Threat Intelligence Platform</title>
 <script>
 window.DASHBOARD_OFFLINE_FIRST = true;
-window.DASHBOARD_LOCAL_CACHE_URL = "dashboard_api/data/intelligence_cache.json";
+window.DASHBOARD_LOCAL_CACHE_URL = "/dashboard_api/data/intelligence_cache.json";
+(function () {
+  var path = location.pathname || "";
+  var prodPath = path === "/" || path === "/production" || /Governance_Platform_Production\.html/i.test(path);
+  var prodQuery = /(?:^|[?&])production=1(?:&|$)/.test(location.search || "");
+  if (prodPath || prodQuery) window.DASHBOARD_PRODUCTION = true;
+  if (location.protocol === "https:" || location.hostname === "127.0.0.1") {
+    window.DASHBOARD_API_BASE = "";
+  }
+})();
 </script>
 <link rel="preload" href="dashboard_api/data/intelligence_cache.json" as="fetch" crossorigin="anonymous">
 <style>
@@ -231,7 +240,12 @@ a.src{color:#1a3a6b}
 </style>
 <script>
 (function () {
-  var prod = /(?:^|[?&])production=1(?:&|$)/.test(location.search);
+  var path = location.pathname || "";
+  var prod =
+    /(?:^|[?&])production=1(?:&|$)/.test(location.search) ||
+    path === "/" ||
+    path === "/production" ||
+    /Governance_Platform_Production\.html/i.test(path);
   var priority = /(?:^|[?&])priority=1(?:&|$)/.test(location.search);
   function addScript(src) {
     var s = document.createElement("script");
@@ -245,6 +259,7 @@ a.src{color:#1a3a6b}
     addScript("ai_threat_dashboard_executive_priority.js");
   } else if (prod) {
     addScript("ai_threat_dashboard_production.js");
+    addScript("ai_threat_dashboard_production_standalone.js");
     addScript("ai_threat_dashboard_production_launcher.js");
     addScript("ai_threat_dashboard_fixed.js");
     addScript("ai_threat_dashboard_executive_enrichment.js");
@@ -261,7 +276,12 @@ a.src{color:#1a3a6b}
 <body class="dashboard-live">
 <script>
 (function () {
-  var prod = /(?:^|[?&])production=1(?:&|$)/.test(location.search);
+  var path = location.pathname || "";
+  var prod =
+    /(?:^|[?&])production=1(?:&|$)/.test(location.search) ||
+    path === "/" ||
+    path === "/production" ||
+    /Governance_Platform_Production\.html/i.test(path);
   var priority = /(?:^|[?&])priority=1(?:&|$)/.test(location.search);
   var b = document.body;
   if (priority) {
